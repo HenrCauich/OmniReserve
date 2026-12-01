@@ -3,12 +3,14 @@ using Microsoft.AspNetCore.Mvc;
 using MediatR;
 using System.Security.Claims;
 using OmniReserve.Application.Reservations.Commands.CreateReservation;
+using OmniReserve.Application.Reservations.Queries.GetAllReservations;
+using OmniReserve.Domain.Constants;
 
 namespace OmniReserve.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize] 
+[Authorize]
 public class ReservationsController : ControllerBase
 {
     private readonly IMediator _mediator;
@@ -21,7 +23,6 @@ public class ReservationsController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> CreateReservation([FromBody] CreateReservationRequest request)
     {
-        
         var userIdClaim = HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
         if (string.IsNullOrEmpty(userIdClaim))
@@ -31,15 +32,24 @@ public class ReservationsController : ControllerBase
 
         var userId = Guid.Parse(userIdClaim);
 
-       
         var command = new CreateReservationCommand(
             RoomId: request.RoomId,
-            UserId: userId, 
+            UserId: userId,
             StartDate: request.StartDate,
             EndDate: request.EndDate);
 
         var reservationId = await _mediator.Send(command);
 
         return Ok(reservationId);
+    }
+
+    [HttpGet("all")]
+    [Authorize(Roles = Roles.Admin)] 
+        public async Task<IActionResult> GetAllReservations()
+    {
+        var query = new GetAllReservationsQuery();
+        var reservations = await _mediator.Send(query);
+
+        return Ok(reservations);
     }
 }

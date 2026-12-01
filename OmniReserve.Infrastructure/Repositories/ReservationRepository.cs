@@ -13,6 +13,11 @@ public class ReservationRepository : IReservationRepository
         _context = context;
     }
 
+    public async Task<List<Reservation>> GetAllAsync()
+    {
+        return await _context.Reservations.ToListAsync();
+    }
+
     public async Task<Reservation?> GetReservationWithDetailsAsync(Guid id)
     {
         return await _context.Reservations
