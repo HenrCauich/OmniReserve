@@ -18,6 +18,17 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Guid>
 
     public async Task<Guid> Handle(CreateUserCommand request, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+     
+        var email = new EmailAddress(request.Email);
+
+      
+        string secureHash = _passwordHasher.Hash(request.Password);
+
+       
+        var user = new User(request.Name, email, secureHash);
+
+        await _userRepository.AddAsync(user);
+
+        return user.Id;
     }
 }
