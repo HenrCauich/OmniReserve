@@ -1,4 +1,4 @@
-namespace OmniReserve.Api.Controllers;
+namespace OmniReserve.API.Controllers;
 
 public record CreateReservationRequest(
     Guid RoomId,
