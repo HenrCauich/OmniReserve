@@ -17,6 +17,12 @@ public class RoomsController : ControllerBase
         _sender = sender;
     }
 
+    [HttpGet]
+    public IActionResult GetRooms()
+    {
+        return Ok(Array.Empty<object>());
+    }
+
     [HttpPost]
     public async Task<IActionResult> CreateRoom([FromBody] CreateRoomCommand command)
     {
