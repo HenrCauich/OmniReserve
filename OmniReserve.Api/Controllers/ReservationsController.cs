@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using MediatR;
 using System.Security.Claims;
 using OmniReserve.Application.Reservations.Commands.CreateReservation;
@@ -21,6 +22,7 @@ public class ReservationsController : ControllerBase
     }
 
     [HttpPost]
+    [EnableRateLimiting("AuthLimit")]
     public async Task<IActionResult> CreateReservation([FromBody] CreateReservationRequest request)
     {
         var userIdClaim = HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -44,8 +46,8 @@ public class ReservationsController : ControllerBase
     }
 
     [HttpGet("all")]
-    [Authorize(Roles = Roles.Admin)] 
-        public async Task<IActionResult> GetAllReservations()
+    [Authorize(Roles = Roles.Admin)]
+    public async Task<IActionResult> GetAllReservations()
     {
         var query = new GetAllReservationsQuery();
         var reservations = await _mediator.Send(query);
