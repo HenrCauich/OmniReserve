@@ -1,6 +1,5 @@
 using System.Net;
 using System.Text;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Xunit;
 
 namespace OmniReserve.IntegrationTests;
@@ -11,7 +10,7 @@ public class RoomsControllerTests
     public async Task GetRooms_ReturnsOk()
     {
         // 1. Arrange
-        var factory = new WebApplicationFactory<Program>();
+        using var factory = new OmniReserveWebApplicationFactory();
         var client = factory.CreateClient();
 
         // 2. Act
@@ -25,7 +24,7 @@ public class RoomsControllerTests
     public async Task GetRoomById_WhenRoomDoesNotExist_ReturnsNotFound()
     {
         // Arrange
-        var factory = new WebApplicationFactory<Program>();
+        using var factory = new OmniReserveWebApplicationFactory();
         var client = factory.CreateClient();
         var fakeId = Guid.NewGuid();
 
@@ -40,7 +39,7 @@ public class RoomsControllerTests
     public async Task CreateRoom_WithInvalidJson_ReturnsBadRequest()
     {
         // Arrange
-        var factory = new WebApplicationFactory<Program>();
+        using var factory = new OmniReserveWebApplicationFactory();
         var client = factory.CreateClient();
 
         var invalidJson = "{ \"RoomNumber\": \"\", \"PricePerNight\": ";
