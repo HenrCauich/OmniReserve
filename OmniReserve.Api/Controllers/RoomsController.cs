@@ -34,6 +34,17 @@ public class RoomsController : ControllerBase
     /// </summary>
     /// <param name="command">Datos de la habitación a registrar.</param>
     /// <returns>El identificador único de la habitación creada.</returns>
+    /// <remarks>
+    /// Ejemplo de cuerpo (body):
+    ///
+    ///     POST /api/rooms
+    ///     {
+    ///        "roomNumber": "202",
+    ///        "type": 2,
+    ///        "pricePerNight": 250.0
+    ///     }
+    ///
+    /// </remarks>
     [HttpPost]
     [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
