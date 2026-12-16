@@ -74,8 +74,10 @@ public class RoomsControllerTests
 
         // 2. Act
         var response = await client.PostAsync("/api/rooms", content);
+        var responseBody = await response.Content.ReadAsStringAsync();
 
         // 3. Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.False(string.IsNullOrWhiteSpace(responseBody));
     }
 }
