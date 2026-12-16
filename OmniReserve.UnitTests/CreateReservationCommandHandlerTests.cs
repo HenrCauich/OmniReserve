@@ -35,4 +35,31 @@ public class CreateReservationCommandHandlerTests
         await reservationRepoMock.Received(1).IsRoomAvailableAsync(roomId, startDate, endDate);
         await reservationRepoMock.Received(1).AddAsync(Arg.Is<Reservation>(r => r.Id == resultId));
     }
+
+    [Fact]
+    public async Task Handle_WhenRoomIsNotAvailable_ThrowsException()
+    {
+        // 1. Arrange
+        var reservationRepoMock = Substitute.For<IReservationRepository>();
+
+        var command = new CreateReservationCommand(
+            Guid.NewGuid(),
+            Guid.NewGuid(),
+            DateTime.UtcNow.AddDays(1),
+            DateTime.UtcNow.AddDays(3));
+
+        reservationRepoMock
+            .IsRoomAvailableAsync(command.RoomId, command.StartDate, command.EndDate)
+            .Returns(false);
+
+        var handler = new CreateReservationCommandHandler(reservationRepoMock);
+
+        // 2. Act & Assert
+        Func<Task> act = async () => await handler.Handle(command, CancellationToken.None);
+
+        await Assert.ThrowsAsync<Exception>(act);
+
+        // 3. Aserción negativa: nunca debe intentar guardar la reserva
+        await reservationRepoMock.DidNotReceive().AddAsync(Arg.Any<Reservation>());
+    }
 }
