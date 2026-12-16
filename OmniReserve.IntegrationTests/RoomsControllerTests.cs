@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text;
+using System.Text.Json;
 using Xunit;
 
 namespace OmniReserve.IntegrationTests;
@@ -50,5 +51,31 @@ public class RoomsControllerTests
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task CreateRoom_ReturnsCreatedResponse()
+    {
+        // 1. Arrange
+        using var factory = new OmniReserveWebApplicationFactory();
+        var client = factory.CreateClient();
+
+        var newRoom = new
+        {
+            RoomNumber = "999",
+            Type = 2,
+            PricePerNight = 500m
+        };
+
+        var content = new StringContent(
+            JsonSerializer.Serialize(newRoom),
+            Encoding.UTF8,
+            "application/json");
+
+        // 2. Act
+        var response = await client.PostAsync("/api/rooms", content);
+
+        // 3. Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 }
