@@ -42,14 +42,15 @@ public class CreateReservationCommandHandlerTests
         // 1. Arrange
         var reservationRepoMock = Substitute.For<IReservationRepository>();
 
-        var command = new CreateReservationCommand(
-            Guid.NewGuid(),
-            Guid.NewGuid(),
-            DateTime.UtcNow.AddDays(1),
-            DateTime.UtcNow.AddDays(3));
+        var roomId = Guid.NewGuid();
+        var guestId = Guid.NewGuid();
+        var startDate = DateTime.UtcNow.AddDays(1);
+        var endDate = DateTime.UtcNow.AddDays(3);
+
+        var command = new CreateReservationCommand(roomId, guestId, startDate, endDate);
 
         reservationRepoMock
-            .IsRoomAvailableAsync(command.RoomId, command.StartDate, command.EndDate)
+            .IsRoomAvailableAsync(roomId, startDate, endDate)
             .Returns(false);
 
         var handler = new CreateReservationCommandHandler(reservationRepoMock);
