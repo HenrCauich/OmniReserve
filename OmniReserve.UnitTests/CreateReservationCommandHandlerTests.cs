@@ -14,14 +14,15 @@ public class CreateReservationCommandHandlerTests
         // 1. Arrange
         var reservationRepoMock = Substitute.For<IReservationRepository>();
 
-        var command = new CreateReservationCommand(
-            Guid.NewGuid(),
-            Guid.NewGuid(),
-            DateTime.UtcNow.AddDays(1),
-            DateTime.UtcNow.AddDays(3));
+        var roomId = Guid.NewGuid();
+        var guestId = Guid.NewGuid();
+        var startDate = DateTime.UtcNow.AddDays(1);
+        var endDate = DateTime.UtcNow.AddDays(3);
+
+        var command = new CreateReservationCommand(roomId, guestId, startDate, endDate);
 
         reservationRepoMock
-            .IsRoomAvailableAsync(Arg.Any<Guid>(), Arg.Any<DateTime>(), Arg.Any<DateTime>())
+            .IsRoomAvailableAsync(roomId, startDate, endDate)
             .Returns(true);
 
         var handler = new CreateReservationCommandHandler(reservationRepoMock);
@@ -31,6 +32,7 @@ public class CreateReservationCommandHandlerTests
 
         // 3. Assert
         Assert.NotEqual(Guid.Empty, resultId);
-        await reservationRepoMock.Received(1).AddAsync(Arg.Any<Reservation>());
+        await reservationRepoMock.Received(1).IsRoomAvailableAsync(roomId, startDate, endDate);
+        await reservationRepoMock.Received(1).AddAsync(Arg.Is<Reservation>(r => r.Id == resultId));
     }
 }
